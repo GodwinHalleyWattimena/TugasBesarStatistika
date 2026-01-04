@@ -74,4 +74,4 @@ Aplikasi ini mendukung browser modern (Chrome, Edge, Firefox, Safari) yang mendu
 
 ---
 
-Dibuat untuk Tugas Besar Statistika - GBI Bethel MekarWangi.
+Dibuat untuk Tugas Besar Statistika - GBI Bethel MekarWangi - Godwin Halley Wattimena - 2026
