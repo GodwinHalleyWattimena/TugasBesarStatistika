@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Statistik Ibadah</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (XLSX) -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <div class="container header-content">
+            <h1>Analisis Waktu Ibadah</h1>
+            <h2 style="font-size: 1.5rem; color: var(--accent); margin-bottom: 0.5rem;">Gereja GBI Bethel MekarWangi
+            </h2>
+            <p class="subtitle">Analisis Tingkat Kehadiran Jemaat Dewasa Muda</p>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Navigation -->
+        <div class="nav-container">
+            <button class="nav-tab active" onclick="switchTab('dashboard')">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard Utama
+            </button>
+            <button class="nav-tab" onclick="switchTab('jemaat')">
+                <i class="fa-solid fa-users"></i> Data Detail Jemaat
+            </button>
+        </div>
+
+        <!-- SECTION 1: MAIN DASHBOARD -->
+        <div id="dashboard-section" class="main-section active">
+            <div class="dashboard-grid">
+
+                <!-- Sidebar / Input Section -->
+                <div class="input-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-pen-to-square"></i> Input Sesi
+                            </div>
+                        </div>
+                        <form id="attendanceForm">
+                            <div class="form-group">
+                                <label for="date">Tanggal</label>
+                                <input type="date" id="date" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="session">Sesi Ibadah</label>
+                                <select id="session" required>
+                                    <option value="" disabled selected>Pilih Sesi...</option>
+                                    <option value="Ibadah 1">Ibadah 1 - 07.00</option>
+                                    <option value="Ibadah 2">Ibadah 2 - 09.00</option>
+                                    <option value="Ibadah 3">Ibadah 3 - 11.00</option>
+                                    <option value="Ibadah 4">Ibadah 4 - 13.30</option>
+                                    <option value="Ibadah 5">Ibadah 5 - 16.30</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="count">Jumlah Kehadiran</label>
+                                <input type="number" id="count" min="0" placeholder="0" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-plus"></i> Tambah Data
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-file-export"></i> Export Data
+                            </div>
+                        </div>
+                        <p style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+                            Unduh data kehadiran per sesi.
+                        </p>
+                        <div class="btn-group">
+                            <button onclick="exportToExcel()" class="btn btn-success" style="background: #217346;">
+                                <i class="fa-solid fa-file-excel"></i> Excel
+                            </button>
+                            <button onclick="exportToCSV()" class="btn btn-success" style="background: #2b5797;">
+                                <i class="fa-solid fa-file-csv"></i> CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Dashboard Area -->
+                <div class="dashboard-area">
+
+                    <!-- Quick Stats -->
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Data</div>
+                            <div class="stat-value" id="totalEntries">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Kehadiran</div>
+                            <div class="stat-value" id="totalAttendance">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Rata-rata / Sesi</div>
+                            <div class="stat-value" id="avgAttendance">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-chart-simple"></i> Grafik Analisis
+                            </div>
+                        </div>
+                        <canvas id="mainChart" width="400" height="200"></canvas>
+                    </div>
+
+                    <!-- Statistical Conclusion -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-clipboard-list"></i> Kesimpulan Analisis Statistik
+                            </div>
+                        </div>
+                        <div id="statAnalysis" style="padding: 1rem; line-height: 1.6; color: var(--text);">
+                            <p style="color: #64748B;"><em>Data belum cukup untuk menghasilkan analisis.</em></p>
+                        </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-table"></i> Riwayat Data
+                            </div>
+                            <button onclick="clearAllData()"
+                                style="padding: 0.5rem 1rem; border:1px solid #fee2e2; background:#fff; color:red; border-radius:8px; cursor:pointer; font-size:0.8rem;">
+                                Reset Data
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table id="dataTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">No</th>
+                                        <th>Tanggal</th>
+                                        <th>Sesi</th>
+                                        <th>Waktu</th>
+                                        <th>Jumlah</th>
+                                        <th style="width: 50px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Data will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: JEMAAT DATA -->
+        <div id="jemaat-section" class="main-section">
+            <div class="dashboard-grid">
+
+                <!-- Sidebar -->
+                <div class="input-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-user-plus"></i> Input Jemaat
+                            </div>
+                        </div>
+                        <form id="jemaatForm">
+                            <div class="form-group">
+                                <label for="jName">Nama Jemaat</label>
+                                <input type="text" id="jName" placeholder="Nama Lengkap" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="jAge">Usia</label>
+                                <input type="number" id="jAge" min="0" max="150" placeholder="Contoh: 25" required>
+                                <small id="ageGroupPreview"
+                                    style="display:block; margin-top:0.5rem; color:var(--accent); font-weight:600;"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="jSession">Sesi Ibadah</label>
+                                <select id="jSession" required>
+                                    <option value="" disabled selected>Pilih Sesi...</option>
+                                    <option value="Ibadah 1">Ibadah 1 - 07.00</option>
+                                    <option value="Ibadah 2">Ibadah 2 - 09.00</option>
+                                    <option value="Ibadah 3">Ibadah 3 - 11.00</option>
+                                    <option value="Ibadah 4">Ibadah 4 - 13.30</option>
+                                    <option value="Ibadah 5">Ibadah 5 - 16.30</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-user-check"></i> Simpan
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-file-export"></i> Export Jemaat
+                            </div>
+                        </div>
+                        <button onclick="exportJemaatToExcel()" class="btn btn-success" style="background: #217346;">
+                            <i class="fa-solid fa-file-excel"></i> Download Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Jemaat Table Area -->
+                <div class="dashboard-area">
+                    <div class="card">
+                        <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+                            <div class="card-title">
+                                <i class="fa-solid fa-users-rectangle"></i> Data Jemaat
+                            </div>
+
+                            <!-- Filter Dropdown -->
+                            <div style="flex-grow: 1; min-width: 200px;">
+                                <select id="filterSession" onchange="handleFilterChange()"
+                                    style="padding: 0.5rem; border-radius: 8px; border: 1px solid #cbd5e1;">
+                                    <option value="All">Tampilkan Semua Sesi</option>
+                                    <option value="Ibadah 1">Ibadah 1 - 07.00</option>
+                                    <option value="Ibadah 2">Ibadah 2 - 09.00</option>
+                                    <option value="Ibadah 3">Ibadah 3 - 11.00</option>
+                                    <option value="Ibadah 4">Ibadah 4 - 13.30</option>
+                                    <option value="Ibadah 5">Ibadah 5 - 16.30</option>
+                                </select>
+                            </div>
+
+                            <div style="font-weight:600; color:var(--primary); white-space: nowrap;">
+                                Total: <span id="jemaatCountValue">0</span>
+                            </div>
+
+                            <button onclick="clearJemaatData()"
+                                style="padding: 0.5rem 1rem; border:1px solid #fee2e2; background:#fff; color:red; border-radius:8px; cursor:pointer; font-size:0.8rem;">
+                                Reset Jemaat
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table id="jemaatTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">No</th>
+                                        <th>Nama</th>
+                                        <th>Usia</th>
+                                        <th>Kelompok</th>
+                                        <th>Sesi</th>
+                                        <th style="width: 50px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Jemaat Data here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Pagination Controls -->
+                        <div class="pagination-container"
+                            style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; border-top: 1px solid #e2e8f0; padding-top: 1rem;">
+                            <button id="prevPageBtn" onclick="changePage(-1)" class="btn"
+                                style="width: auto; padding: 0.5rem 1rem; background: var(--secondary); color: white;">
+                                <i class="fa-solid fa-chevron-left"></i> Prev
+                            </button>
+                            <span id="pageInfo" style="font-weight: 600; color: var(--secondary);">Page 1</span>
+                            <button id="nextPageBtn" onclick="changePage(1)" class="btn"
+                                style="width: auto; padding: 0.5rem 1rem; background: var(--secondary); color: white;">
+                                Next <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Logic -->
+    <script src="script.js"></script>
+</body>
+
+</html>
